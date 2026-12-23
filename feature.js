@@ -1,0 +1,14 @@
+/* Try a colour: recolours a photo of hair styled at the salon, keeping every real strand, wave and highlight. Drag the line to compare. */
+window.FEATURE = (() => {
+ const H = { natural: ['As it is', 'اللون الأصلي', '#4b3527', ''], honey: ['Honey', 'عسلي', '#c08a45', '#d79a4c'], copper: ['Copper', 'نحاسي', '#b4522a', '#c8541f'], cherry: ['Cherry', 'كرزي', '#8c1f33', '#a81c38'], choco: ['Chocolate', 'شوكولاتة', '#4a2a1c', '#6b3a22'], plum: ['Plum', 'برقوقي', '#5d2a55', '#7c2f72'], teal: ['Teal', 'تركواز', '#1f7c80', '#138a90'], rose: ['Rose', 'وردي', '#d98a9a', '#e58aa0'] };
+ return KIT.feat({
+  st: { c: 'copper', len: 'l', deep: '60' },
+  head: [['Try a colour', 'جرّبي لونًا'], ['Same hair. <em>Braver colour.</em>', 'نفس الشعر <em>ولون أجرأ.</em>'], ['Waves we styled at the salon. Pick a shade and drag the line to see before and after.', 'موجات صففناها في الصالون. اختاري لونًا واسحبي الخط لمقارنة قبل وبعد.']],
+  html: k => `<div class="k-g cr-g"><div class="cr-s k-st" id="crS"><img src="media/hair.jpg" alt="${k.tx(['Long waves styled at the salon', 'موجات طويلة صُففت في الصالون'])}"><div class="cr-a" id="crA"><img src="media/hair-n.jpg" alt=""><i id="crC"></i></div><span class="cr-l" id="crL"><b>‹ ›</b></span></div>
+   <div class="k-card">${k.lab(['Shade', 'اللون'])}${k.sw('c', Object.entries(H).map(([a, b]) => [a, b, b[2]]))}${k.lab(['How strong?', 'ما قوة اللون؟'])}${k.seg('deep', [['35', ['Soft gloss', 'لمعة خفيفة']], ['60', ['Full colour', 'لون كامل']], ['85', ['Bold', 'جريء']]])}${k.lab(['Your hair length', 'طول شعرك'])}${k.seg('len', [['s', ['Short', 'قصير']], ['m', ['Shoulder', 'للكتف']], ['l', ['Long', 'طويل']]])}<p class="fine">${k.tx(['A screen can only suggest. Nosa will show you real swatches and test a strand first.', 'الشاشة للتقريب فقط. ستريك نوسة عينات حقيقية وتختبر خصلة أولًا.'])}</p>${k.form({ times: ['11:00', '12:30', '14:00', '15:30', '17:00', '18:30'], btn: ['Book this colour', 'احجزي هذا اللون'] })}</div></div>`,
+  draw: k => { const h = H[k.st.c], a = k.$('#crA'), nat = k.st.c === 'natural'; a.style.opacity = nat ? 0 : { 35: .6, 60: .86, 85: 1 }[k.st.deep]; k.$('#crC').style.background = h[3] || 'transparent'; k.$('#crL').hidden = nat; },
+  bind: k => { const R = k.$('#crS'); let on = false; const mv = e => { const r = R.getBoundingClientRect(), x = Math.max(4, Math.min(96, (e.clientX - r.left) / r.width * 100)); R.style.setProperty('--x', x + '%'); }; R.onpointerdown = e => { on = true; R.setPointerCapture(e.pointerId); mv(e); }; R.onpointermove = e => on && mv(e); R.onpointerup = R.onpointercancel = () => on = false; },
+  rec: k => ({ services: ['color'], shade: H[k.st.c][0], len: k.st.len, stylist: 'nosa' }),
+  msg: k => k.tx([`Colour: ${H[k.st.c][0]}, hair length: ${{ s: 'short', m: 'shoulder', l: 'long' }[k.st.len]}`, `لون: ${H[k.st.c][1]}، طول الشعر: ${{ s: 'قصير', m: 'للكتف', l: 'طويل' }[k.st.len]}`])
+ });
+})();
